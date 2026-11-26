@@ -2,13 +2,16 @@
 import re
 import requests
 import xml.etree.ElementTree as ET
+
+from bs4 import BeautifulSoup
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
-from bs4 import BeautifulSoup
+from pathlib import Path
 
 URL = "https://www.kozatv.com.tr/canli"
+OUTPUT_FILE = Path("kozatv.xml")
+
 CHANNEL_ID = "kozatv.tr"
-OUTPUT_FILE = "kozatv.xml"
 TIMEZONE = ZoneInfo("Europe/Istanbul")
 
 
@@ -17,7 +20,11 @@ def get_programs():
         "User-Agent": "Mozilla/5.0"
     }
 
-    response = requests.get(URL, headers=headers, timeout=30)
+    response = requests.get(
+        URL,
+        headers=headers,
+        timeout=30
+    )
     response.raise_for_status()
 
     soup = BeautifulSoup(response.text, "html.parser")
@@ -34,16 +41,15 @@ def get_programs():
         if not match:
             continue
 
-        start_time, end_time, name, presenter = match.groups()
+        start, end, name, presenter = match.groups()
 
         programs.append({
-            "start": start_time,
-            "end": end_time,
+            "start": start,
+            "end": end,
             "name": name.strip(),
             "presenter": presenter.strip()
         })
 
-    # Tekrarlanan kayıtları temizle
     unique = {}
 
     for program in programs:
@@ -56,14 +62,14 @@ def get_programs():
 
     if not programs:
         raise Exception(
-            "Yayın akışı bulunamadı. Site HTML yapısı değişmiş olabilir."
+            "Yayin akisi bulunamadi. Site HTML yapisi degismis olabilir."
         )
 
     return programs
 
 
-def xml_time(date, time):
-    hour, minute = map(int, time.split(":"))
+def make_timestamp(date, clock):
+    hour, minute = map(int, clock.split(":"))
 
     dt = datetime(
         date.year,
@@ -77,15 +83,29 @@ def xml_time(date, time):
     return dt
 
 
-def create_xml(programs):
-    today = datetime.now(TIMEZONE).date()
+def load_existing():
+    if not OUTPUT_FILE.exists():
+        return ET.Element("tv", {
+            "source-info-name": "Koza TV",
+            "source-info-url": "https://www.kozatv.com.tr/"
+        })
 
-    tv = ET.Element("tv", {
-        "source-info-name": "Koza TV",
-        "source-info-url": "https://www.kozatv.com.tr/"
-    })
+    try:
+        return ET.parse(OUTPUT_FILE).getroot()
+    except ET.ParseError:
+        print("Mevcut XML okunamadi. Yeni dosya olusturuluyor.")
+        return ET.Element("tv", {
+            "source-info-name": "Koza TV",
+            "source-info-url": "https://www.kozatv.com.tr/"
+        })
 
-    channel = ET.SubElement(tv, "channel", {
+
+def add_channel(root):
+    for channel in root.findall("channel"):
+        if channel.get("id") == CHANNEL_ID:
+            return
+
+    channel = ET.SubElement(root, "channel", {
         "id": CHANNEL_ID
     })
 
@@ -97,14 +117,57 @@ def create_xml(programs):
         "src": "https://www.kozatv.com.tr/favicon.ico"
     })
 
+
+def update_epg(programs):
+    today = datetime.now(TIMEZONE).date()
+
+    first_day = today - timedelta(days=6)
+
+    root = load_existing()
+
+    add_channel(root)
+
+    # Son 7 gun disindaki eski kayitlari sil
+    for programme in list(root.findall("programme")):
+        start_value = programme.get("start", "")
+
+        try:
+            program_date = datetime.strptime(
+                start_value[:14],
+                "%Y%m%d%H%M%S"
+            ).date()
+
+            if not (first_day <= program_date <= today):
+                root.remove(programme)
+
+        except ValueError:
+            root.remove(programme)
+
+    # Bugunun eski kayitlarini kaldir ve yenilerini ekle
+    for programme in list(root.findall("programme")):
+        start_value = programme.get("start", "")
+
+        try:
+            program_date = datetime.strptime(
+                start_value[:14],
+                "%Y%m%d%H%M%S"
+            ).date()
+
+            if program_date == today:
+                root.remove(programme)
+
+        except ValueError:
+            continue
+
+    # Bugunun yayin akisini ekle
     for program in programs:
-        start = xml_time(today, program["start"])
-        stop = xml_time(today, program["end"])
+        start = make_timestamp(today, program["start"])
+        stop = make_timestamp(today, program["end"])
 
         if stop <= start:
             stop += timedelta(days=1)
 
-        programme = ET.SubElement(tv, "programme", {
+        programme = ET.SubElement(root, "programme", {
             "start": start.strftime("%Y%m%d%H%M%S %z"),
             "stop": stop.strftime("%Y%m%d%H%M%S %z"),
             "channel": CHANNEL_ID
@@ -128,8 +191,22 @@ def create_xml(programs):
             "lang": "tr"
         }).text = "Program"
 
-    tree = ET.ElementTree(tv)
-    ET.indent(tree, space="  ", level=0)
+    # Tarihe ve saate gore sirala
+    channel_elements = root.findall("channel")
+    programme_elements = root.findall("programme")
+
+    for element in programme_elements:
+        root.remove(element)
+
+    programme_elements.sort(
+        key=lambda x: x.get("start", "")
+    )
+
+    for element in programme_elements:
+        root.append(element)
+
+    tree = ET.ElementTree(root)
+    ET.indent(tree, space="  ")
 
     tree.write(
         OUTPUT_FILE,
@@ -137,17 +214,14 @@ def create_xml(programs):
         xml_declaration=True
     )
 
-    print("Koza TV EPG başarıyla oluşturuldu.")
-    print("Program sayısı:", len(programs))
+    print("KOZA TV EPG BASARIYLA GUNCELLENDI")
+    print("Bugun eklenen program:", len(programs))
+    print("Ilk tarih:", first_day)
+    print("Son tarih:", today)
+    print("Toplam program:", len(programme_elements))
     print("Dosya:", OUTPUT_FILE)
-
-    for p in programs:
-        print(
-            p["start"], "-", p["end"],
-            p["name"], "-", p["presenter"]
-        )
 
 
 if __name__ == "__main__":
     programs = get_programs()
-    create_xml(programs)
+    update_epg(programs)
