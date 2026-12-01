@@ -4,12 +4,6 @@
     <display-name lang="tr">Koza TV</display-name>
     <icon src="https://www.kozatv.com.tr/favicon.ico" />
   </channel>
-  <programme start="20261201080000 +0300" stop="20261201100000 +0300" channel="kozatv.tr">
-    <title lang="tr">Sabah Mesaisi</title>
-    <sub-title lang="tr">Sinem Gündem</sub-title>
-    <desc lang="tr">Sabah Mesaisi - Sinem Gündem</desc>
-    <category lang="tr">Program</category>
-  </programme>
   <programme start="20261201100000 +0300" stop="20261201120000 +0300" channel="kozatv.tr">
     <title lang="tr">Odak Noktası</title>
     <sub-title lang="tr">Remziye Demirkol</sub-title>
