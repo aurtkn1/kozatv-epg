@@ -4,37 +4,43 @@
     <display-name lang="tr">Koza TV</display-name>
     <icon src="https://www.kozatv.com.tr/favicon.ico" />
   </channel>
-  <programme start="20261201100000 +0300" stop="20261201120000 +0300" channel="kozatv.tr">
+  <programme start="20261202070000 +0300" stop="20261202100000 +0300" channel="kozatv.tr">
+    <title lang="tr">Sabah Mesaisi</title>
+    <sub-title lang="tr">Sinem Gündem</sub-title>
+    <desc lang="tr">Sabah Mesaisi - Sinem Gündem</desc>
+    <category lang="tr">Program</category>
+  </programme>
+  <programme start="20261202100000 +0300" stop="20261202120000 +0300" channel="kozatv.tr">
     <title lang="tr">Odak Noktası</title>
     <sub-title lang="tr">Remziye Demirkol</sub-title>
     <desc lang="tr">Odak Noktası - Remziye Demirkol</desc>
     <category lang="tr">Program</category>
   </programme>
-  <programme start="20261201120000 +0300" stop="20261201144000 +0300" channel="kozatv.tr">
+  <programme start="20261202120000 +0300" stop="20261202144000 +0300" channel="kozatv.tr">
     <title lang="tr">Gündemin Ortası</title>
     <sub-title lang="tr">Buket Güler</sub-title>
     <desc lang="tr">Gündemin Ortası - Buket Güler</desc>
     <category lang="tr">Program</category>
   </programme>
-  <programme start="20261201144000 +0300" stop="20261201150000 +0300" channel="kozatv.tr">
+  <programme start="20261202144000 +0300" stop="20261202150000 +0300" channel="kozatv.tr">
     <title lang="tr">Spor Vakti</title>
     <sub-title lang="tr">Derya Oruçoğlu</sub-title>
     <desc lang="tr">Spor Vakti - Derya Oruçoğlu</desc>
     <category lang="tr">Program</category>
   </programme>
-  <programme start="20261201150000 +0300" stop="20261201170000 +0300" channel="kozatv.tr">
+  <programme start="20261202150000 +0300" stop="20261202170000 +0300" channel="kozatv.tr">
     <title lang="tr">Gün İzi</title>
     <sub-title lang="tr">Evren Özalkuş-Sorel Dağıstanlı</sub-title>
     <desc lang="tr">Gün İzi - Evren Özalkuş-Sorel Dağıstanlı</desc>
     <category lang="tr">Program</category>
   </programme>
-  <programme start="20261201170000 +0300" stop="20261201180000 +0300" channel="kozatv.tr">
+  <programme start="20261202170000 +0300" stop="20261202180000 +0300" channel="kozatv.tr">
     <title lang="tr">Dünyanın İşi</title>
     <sub-title lang="tr">Enver Kaptanoğlu</sub-title>
     <desc lang="tr">Dünyanın İşi - Enver Kaptanoğlu</desc>
     <category lang="tr">Program</category>
   </programme>
-  <programme start="20261201180000 +0300" stop="20261201200000 +0300" channel="kozatv.tr">
+  <programme start="20261202180000 +0300" stop="20261202200000 +0300" channel="kozatv.tr">
     <title lang="tr">Ana Haber</title>
     <sub-title lang="tr">Seda Selek</sub-title>
     <desc lang="tr">Ana Haber - Seda Selek</desc>
