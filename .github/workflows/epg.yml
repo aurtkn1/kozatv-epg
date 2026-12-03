@@ -1,9 +1,10 @@
+
 name: Koza TV EPG
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: '18,48 * * * *'
+    - cron: '0 * * * *'
 
 permissions:
   contents: write
